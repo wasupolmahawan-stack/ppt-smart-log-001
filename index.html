@@ -560,7 +560,8 @@
 
     <!-- App Logic -->
     <script>
-        const DEFAULT_PIN = '1704';
+        const CLERK_PIN = '1704';
+        const DRIVER_PIN = '3563';
         const MAX_GPS_AGE_MS = 30 * 60 * 1000; // 30 นาที
 
         window.appData = {
@@ -574,7 +575,7 @@
 
         let currentRole = 'customer';
         let pendingRole = null;
-        let isAuthenticated = false;
+        let authenticatedRole = null; // เก็บสิทธิ์แยกกันระหว่าง 'clerk' และ 'driver'
         let selectedVehicleName = '';
         let selectedDriverName = '';
         let selectedShopNames = new Set();
@@ -597,11 +598,12 @@
 
         function loginFromLanding(role) {
             const val = document.getElementById('landing-pin').value.trim();
-            if (val === DEFAULT_PIN) {
-                isAuthenticated = true;
+            const expectedPin = role === 'clerk' ? CLERK_PIN : DRIVER_PIN;
+            if (val === expectedPin) {
+                authenticatedRole = role;
                 enterRole(role);
             } else {
-                showNotification('รหัส PIN ไม่ถูกต้อง');
+                showNotification(role === 'clerk' ? 'รหัส PIN เสมียนไม่ถูกต้อง' : 'รหัส PIN คนขับไม่ถูกต้อง');
             }
         }
 
@@ -609,6 +611,7 @@
             document.getElementById('landing-screen').classList.remove('hidden');
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('landing-pin').value = '';
+            authenticatedRole = null;
         }
 
         function enterRole(role) {
@@ -619,7 +622,7 @@
         }
 
         function switchRole(role, bypassCheck = false) {
-            if ((role === 'clerk' || role === 'driver') && !isAuthenticated && !bypassCheck) {
+            if ((role === 'clerk' || role === 'driver') && authenticatedRole !== role && !bypassCheck) {
                 pendingRole = role;
                 document.getElementById('modal-pin-input').value = '';
                 document.getElementById('pin-modal').classList.remove('hidden');
@@ -657,13 +660,14 @@
 
         function verifyPin() {
             const val = document.getElementById('modal-pin-input').value.trim();
-            if (val === DEFAULT_PIN) {
-                isAuthenticated = true;
+            const expectedPin = pendingRole === 'clerk' ? CLERK_PIN : DRIVER_PIN;
+            if (val === expectedPin) {
                 const target = pendingRole;
+                authenticatedRole = target;
                 closePinModal();
                 switchRole(target, true);
             } else {
-                showNotification('รหัส PIN ไม่ถูกต้อง');
+                showNotification(pendingRole === 'clerk' ? 'รหัส PIN เสมียนไม่ถูกต้อง' : 'รหัส PIN คนขับไม่ถูกต้อง');
             }
         }
 
