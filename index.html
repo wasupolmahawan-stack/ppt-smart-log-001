@@ -1087,6 +1087,8 @@
                     <div class="min-w-0">
                         <p class="text-sm font-bold text-slate-800 truncate">${m.shop.name}</p>
                         <p class="text-[11px] text-slate-500">รถ: ${m.trip.vehicle} • ${m.trip.dateLabel || ''}</p>
+                        ${(m.trip.goodsType || m.trip.goodsQty) ? `<p class="text-[11px] text-blue-600 font-medium mt-0.5">สินค้า: ${m.trip.goodsType || '-'} ${m.trip.goodsQty ? `(${m.trip.goodsQty})` : ''}</p>` : ''}
+                        ${m.trip.price ? `<p class="text-[11px] text-slate-700 font-semibold">ค่าขนส่ง: ${Number(m.trip.price).toLocaleString()} บาท</p>` : ''}
                         <p class="text-xs font-bold mt-1 ${m.shop.delivered ? 'text-green-600' : 'text-amber-600'}">
                             ${m.shop.delivered ? `ส่งสำเร็จแล้ว เวลา ${m.shop.deliveredAt}` : 'กำลังดำเนินการจัดส่ง'}
                         </p>
